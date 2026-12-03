@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1 class="page-title">Dossiers Patients</h1>
-        <p class="page-subtitle">Liste des patients enregistrés au cabinet</p>
+        <p class="page-subtitle">Liste des patients enregistrés au cabinet médical</p>
     </div>
     <a href="{% url 'patient_create' %}" class="btn btn-success">
         <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
@@ -15,8 +15,16 @@
 </div>
 
 <div class="card">
+    <div class="toolbar">
+        <div class="search-box">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="patientSearch" class="search-input" placeholder="Rechercher par nom, CIN ou téléphone..." oninput="filterPatients()">
+        </div>
+        <span class="muted small fw-semibold">{{ patients|length }} patient{{ patients|length|pluralize }}</span>
+    </div>
+
     <div class="table-wrap">
-        <table class="data-table">
+        <table class="data-table" id="patientsTable">
             <thead>
                 <tr>
                     <th>Nom &amp; Prénom</th>
@@ -29,16 +37,22 @@
             </thead>
             <tbody>
                 {% for pat in patients %}
-                <tr>
-                    <td class="fw-semibold">
-                        {{ pat.get_full_name|default:pat.username }}
+                <tr class="patient-row">
+                    <td>
+                        <div class="person-cell">
+                            <span class="avatar avatar-blue">{{ pat.first_name|slice:":1"|default:pat.username|slice:":1" }}{{ pat.last_name|slice:":1" }}</span>
+                            <div>
+                                <div class="fw-semibold">{{ pat.get_full_name|default:pat.username }}</div>
+                                {% if pat.email %}<div class="small muted">{{ pat.email }}</div>{% endif %}
+                            </div>
+                        </div>
                     </td>
                     <td><span class="badge badge-neutral">{{ pat.national_id }}</span></td>
-                    <td>{{ pat.phone }}</td>
-                    <td>{{ pat.birth_date|date:"d/m/Y" }}</td>
-                    <td class="muted small">{{ pat.date_joined|date:"d/m/Y" }}</td>
+                    <td class="tabular">{{ pat.phone }}</td>
+                    <td class="tabular">{{ pat.birth_date|date:"d/m/Y" }}</td>
+                    <td class="muted small tabular">{{ pat.date_joined|date:"d/m/Y" }}</td>
                     <td>
-                        <a href="{% url 'appointment_create' %}?patient={{ pat.id }}" class="btn btn-outline-brand btn-sm">
+                        <a href="{% url 'appointment_create' %}?patient={{ pat.id }}" class="btn btn-soft btn-sm">
                             Nouveau RDV
                         </a>
                     </td>
@@ -54,4 +68,15 @@
         </table>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function filterPatients() {
+        const q = (document.getElementById('patientSearch').value || '').toLowerCase().trim();
+        document.querySelectorAll('#patientsTable tbody tr.patient-row').forEach(row => {
+            row.style.display = (!q || row.textContent.toLowerCase().includes(q)) ? '' : 'none';
+        });
+    }
+</script>
 {% endblock %}

@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1 class="page-title">Planning des Rendez-vous</h1>
-        <p class="page-subtitle">Tous les rendez-vous enregistrés</p>
+        <p class="page-subtitle">Tous les rendez-vous enregistrés et leur statut en temps réel</p>
     </div>
     <a href="{% url 'appointment_create' %}" class="btn btn-primary">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>
@@ -15,8 +15,21 @@
 </div>
 
 <div class="card">
+    <div class="toolbar">
+        <div class="search-box">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="rdvSearch" class="search-input" placeholder="Rechercher patient, médecin ou motif..." oninput="filterAppointments()">
+        </div>
+        <div class="filter-pills" id="statusFilters">
+            <button type="button" class="filter-pill active" data-status="ALL" onclick="setStatusFilter('ALL', this)">Tous</button>
+            <button type="button" class="filter-pill" data-status="PENDING" onclick="setStatusFilter('PENDING', this)">En attente</button>
+            <button type="button" class="filter-pill" data-status="CONFIRMED" onclick="setStatusFilter('CONFIRMED', this)">Confirmés</button>
+            <button type="button" class="filter-pill" data-status="CANCELLED" onclick="setStatusFilter('CANCELLED', this)">Annulés</button>
+        </div>
+    </div>
+
     <div class="table-wrap">
-        <table class="data-table">
+        <table class="data-table" id="appointmentsTable">
             <thead>
                 <tr>
                     <th>Date &amp; Heure</th>
@@ -30,20 +43,25 @@
             </thead>
             <tbody>
                 {% for rdv in appointments %}
-                <tr>
-                    <td class="fw-semibold text-brand">
+                <tr data-status="{{ rdv.status }}">
+                    <td class="fw-semibold text-brand tabular">
                         {{ rdv.appointment_date|date:"d/m/Y à H:i" }}
                     </td>
                     <td>
-                        <div class="fw-semibold">{{ rdv.patient.get_full_name|default:rdv.patient.username }}</div>
-                        <div class="small muted">CIN : {{ rdv.patient.national_id }}</div>
+                        <div class="person-cell">
+                            <span class="avatar avatar-blue">{{ rdv.patient.first_name|slice:":1"|default:rdv.patient.username|slice:":1" }}{{ rdv.patient.last_name|slice:":1" }}</span>
+                            <div>
+                                <div class="fw-semibold">{{ rdv.patient.get_full_name|default:rdv.patient.username }}</div>
+                                <div class="small muted tabular">CIN : {{ rdv.patient.national_id }}</div>
+                            </div>
+                        </div>
                     </td>
                     <td>
-                        <div>Dr. {{ rdv.doctor.get_full_name|default:rdv.doctor.username }}</div>
-                        <div class="small muted">N° {{ rdv.doctor.license_number }}</div>
+                        <div class="fw-semibold">Dr. {{ rdv.doctor.get_full_name|default:rdv.doctor.username }}</div>
+                        <div class="small muted tabular">N° {{ rdv.doctor.license_number }}</div>
                     </td>
                     <td>{{ rdv.reason }}</td>
-                    <td>{{ rdv.duration_minutes }} min</td>
+                    <td><span class="badge badge-neutral">{{ rdv.duration_minutes }} min</span></td>
                     <td>
                         {% if rdv.prescription %}
                             <a href="{{ rdv.prescription.url }}" target="_blank" class="badge badge-pdf">
@@ -55,6 +73,7 @@
                     </td>
                     <td>
                         <span class="badge badge-status-{{ rdv.status }}">
+                            <span class="badge-dot"></span>
                             {{ rdv.get_status_display }}
                         </span>
                     </td>
@@ -73,4 +92,24 @@
         </table>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentStatus = 'ALL';
+    function setStatusFilter(status, btn) {
+        currentStatus = status;
+        document.querySelectorAll('#statusFilters .filter-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        filterAppointments();
+    }
+    function filterAppointments() {
+        const q = (document.getElementById('rdvSearch').value || '').toLowerCase().trim();
+        document.querySelectorAll('#appointmentsTable tbody tr[data-status]').forEach(row => {
+            const matchStatus = currentStatus === 'ALL' || row.dataset.status === currentStatus;
+            const matchText = !q || row.textContent.toLowerCase().includes(q);
+            row.style.display = (matchStatus && matchText) ? '' : 'none';
+        });
+    }
+</script>
 {% endblock %}

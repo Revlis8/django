@@ -3,17 +3,21 @@
 {% block title %}Accueil — Cabinet Médical{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="hero-banner">
     <div>
-        <h1 class="page-title">Tableau de bord</h1>
-        <p class="page-subtitle">Bienvenue sur l'application de gestion du Cabinet Médical</p>
+        <div class="hero-kicker">
+            <svg class="ico" style="width: 14px; height: 14px;" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            Tableau de bord clinique
+        </div>
+        <h1 class="hero-title">Gestion du Cabinet Médical</h1>
+        <p class="hero-sub">Suivez vos consultations à venir, vos patients et l'équipe médicale en un coup d'œil.</p>
     </div>
     <div class="header-actions">
-        <a href="{% url 'patient_create' %}" class="btn btn-outline-brand">
+        <a href="{% url 'patient_create' %}" class="btn btn-glass">
             <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
             Nouveau Patient
         </a>
-        <a href="{% url 'appointment_create' %}" class="btn btn-primary">
+        <a href="{% url 'appointment_create' %}" class="btn btn-white">
             <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>
             Prendre Rendez-vous
         </a>
@@ -32,7 +36,10 @@
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
             </div>
         </div>
-        <a href="{% url 'doctor_list' %}" class="stat-link">Voir tous les médecins &rarr;</a>
+        <div class="stat-foot">
+            <a href="{% url 'doctor_list' %}">Voir l'équipe médicale</a>
+            <span class="muted">&rarr;</span>
+        </div>
     </div>
 
     <div class="card stat-card patients">
@@ -45,7 +52,10 @@
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </div>
         </div>
-        <a href="{% url 'patient_list' %}" class="stat-link">Gérer les patients &rarr;</a>
+        <div class="stat-foot">
+            <a href="{% url 'patient_list' %}">Gérer les dossiers</a>
+            <span class="muted">&rarr;</span>
+        </div>
     </div>
 
     <div class="card stat-card appointments">
@@ -58,7 +68,10 @@
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
             </div>
         </div>
-        <a href="{% url 'appointment_list' %}" class="stat-link">Consulter le planning &rarr;</a>
+        <div class="stat-foot">
+            <a href="{% url 'appointment_list' %}">Consulter le planning</a>
+            <span class="muted">&rarr;</span>
+        </div>
     </div>
 </div>
 
@@ -74,27 +87,33 @@
         </div>
         {% if upcoming_appointments %}
         <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table" style="font-size: 0.86rem;">
                 <thead>
                     <tr>
-                        <th>Date &amp; Heure</th>
-                        <th>Patient</th>
-                        <th>Médecin</th>
-                        <th>Motif</th>
-                        <th>Statut</th>
+                        <th style="padding: 9px 8px;">Date &amp; Heure</th>
+                        <th style="padding: 9px 8px;">Patient</th>
+                        <th style="padding: 9px 8px;">Médecin</th>
+                        <th style="padding: 9px 8px;">Motif</th>
+                        <th style="padding: 9px 8px;">Statut</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for rdv in upcoming_appointments %}
                     <tr>
-                        <td class="fw-semibold text-brand">
+                        <td class="fw-semibold text-brand tabular" style="padding: 11px 8px; white-space: nowrap;">
                             {{ rdv.appointment_date|date:"d/m/Y H:i" }}
                         </td>
-                        <td>{{ rdv.patient.get_full_name|default:rdv.patient.username }}</td>
-                        <td>Dr. {{ rdv.doctor.get_full_name|default:rdv.doctor.username }}</td>
-                        <td><div class="text-truncate">{{ rdv.reason }}</div></td>
-                        <td>
+                        <td style="padding: 11px 8px; white-space: nowrap;">
+                            <div class="person-cell" style="gap: 8px;">
+                                <span class="avatar avatar-blue" style="width: 30px; height: 30px; font-size: 0.72rem;">{{ rdv.patient.first_name|slice:":1"|default:rdv.patient.username|slice:":1" }}{{ rdv.patient.last_name|slice:":1" }}</span>
+                                <span class="fw-semibold">{{ rdv.patient.get_full_name|default:rdv.patient.username }}</span>
+                            </div>
+                        </td>
+                        <td style="padding: 11px 8px; white-space: nowrap;">Dr. {{ rdv.doctor.get_full_name|default:rdv.doctor.username }}</td>
+                        <td style="padding: 11px 8px;"><div class="text-truncate muted" style="max-width: 115px;">{{ rdv.reason }}</div></td>
+                        <td style="padding: 11px 8px;">
                             <span class="badge badge-status-{{ rdv.status }}">
+                                <span class="badge-dot"></span>
                                 {{ rdv.get_status_display }}
                             </span>
                         </td>
@@ -124,11 +143,14 @@
         <div class="doc-list">
             {% for doc in doctors %}
             <div class="doc-row">
-                <div>
-                    <div class="fw-semibold">Dr. {{ doc.get_full_name|default:doc.username }}</div>
-                    <div class="small muted">Ordre : {{ doc.license_number }}</div>
+                <div class="person-cell">
+                    <span class="avatar">{{ doc.first_name|slice:":1"|default:doc.username|slice:":1" }}{{ doc.last_name|slice:":1" }}</span>
+                    <div>
+                        <div class="fw-semibold">Dr. {{ doc.get_full_name|default:doc.username }}</div>
+                        <div class="small muted tabular">Ordre : {{ doc.license_number }}</div>
+                    </div>
                 </div>
-                <div class="flex-wrap-badges">
+                <div class="flex-wrap-badges" style="justify-content: flex-end;">
                     {% for spec in doc.specialties.all %}
                         <span class="badge badge-brand">{{ spec.name }}</span>
                     {% endfor %}

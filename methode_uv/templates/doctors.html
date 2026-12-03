@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1 class="page-title">Nos Médecins</h1>
-        <p class="page-subtitle">Consultez l'équipe médicale et leurs spécialités</p>
+        <p class="page-subtitle">Consultez l'équipe médicale, leurs numéros d'ordre et spécialités</p>
     </div>
     <a href="/admin/AccountApp/doctor/add/" target="_blank" class="btn btn-primary">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
@@ -19,16 +19,16 @@
     <div class="card doc-card">
         <div class="doc-card-head">
             <div class="doc-avatar" aria-hidden="true">
-                <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                {{ doc.first_name|slice:":1"|default:doc.username|slice:":1" }}{{ doc.last_name|slice:":1" }}
             </div>
             <div>
                 <div class="fw-bold" style="font-size: 1.05rem;">Dr. {{ doc.get_full_name|default:doc.username }}</div>
-                <div class="small muted">N° Ordre : {{ doc.license_number }}</div>
+                <div class="small muted tabular">N° Ordre : {{ doc.license_number }}</div>
             </div>
         </div>
 
-        <div style="margin-bottom: 14px;">
-            <div class="muted small fw-semibold" style="margin-bottom: 8px;">Spécialités :</div>
+        <div style="margin-bottom: 16px;">
+            <div class="muted small fw-semibold" style="margin-bottom: 8px;">Spécialités</div>
             <div class="flex-wrap-badges">
                 {% for spec in doc.specialties.all %}
                     <span class="badge badge-brand">{{ spec.name }}</span>
@@ -40,7 +40,7 @@
 
         <div class="doc-card-foot">
             <span class="muted small">{{ doc.email|default:"contact@cabinet.tn" }}</span>
-            <a href="{% url 'appointment_create' %}?doctor={{ doc.id }}" class="btn btn-outline-brand btn-sm">
+            <a href="{% url 'appointment_create' %}?doctor={{ doc.id }}" class="btn btn-soft btn-sm">
                 Prendre RDV
             </a>
         </div>

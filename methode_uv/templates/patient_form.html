@@ -3,11 +3,16 @@
 {% block title %}Nouveau Patient — Cabinet Médical{% endblock %}
 
 {% block content %}
-<div class="form-shell" style="max-width: 600px;">
+<div class="form-shell" style="max-width: 620px;">
     <div class="card">
-        <div style="margin-bottom: 20px;">
-            <h1 class="page-title" style="font-size: 1.35rem;">Enregistrer un Nouveau Patient</h1>
-            <p class="page-subtitle">Veuillez renseigner les informations d'identité et de contact du patient.</p>
+        <div class="form-head">
+            <div class="form-head-icon" style="background: var(--success-tint); color: var(--success); border-color: #bbf7d0;" aria-hidden="true">
+                <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+            </div>
+            <div>
+                <h1 class="page-title" style="font-size: 1.3rem;">Enregistrer un Nouveau Patient</h1>
+                <p class="page-subtitle">Renseignez les informations d'identité et de contact du patient.</p>
+            </div>
         </div>
 
         <form method="post">
