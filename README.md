@@ -1,6 +1,6 @@
-# Cabinet Médical — Django 5.2 (Édition Gothique)
+# Cabinet Médical — Django 5.2
 
-Application web de gestion de cabinet médical développée avec **Django 5.2** et **Python 3.14**, dotée d'une interface **Dark Gothic** (obsidienne, velours cramoisi et or vieilli) entièrement locale — **zéro dépendance CDN externe**.
+Application web de gestion de cabinet médical développée avec **Django 5.2** et **Python 3.14**, dotée d'une interface sombre élégante (obsidienne, cramoisi et or) entièrement locale — **zéro dépendance CDN externe**.
 
 ---
 
