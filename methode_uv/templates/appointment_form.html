@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Nouveau Rendez-vous — Cabinet Médical{% endblock %}
+
+{% block content %}
+<div class="form-shell">
+    <div class="card">
+        <div style="margin-bottom: 20px;">
+            <h1 class="page-title" style="font-size: 1.35rem;">Prendre un Nouveau Rendez-vous</h1>
+            <p class="page-subtitle">Planifiez une consultation médicale pour un patient.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div>
+                    <label class="form-label">Médecin traitant *</label>
+                    {{ form.doctor }}
+                    {% if form.doctor.errors %}<div class="field-error">{{ form.doctor.errors }}</div>{% endif %}
+                </div>
+                <div>
+                    <label class="form-label">Patient concerné *</label>
+                    {{ form.patient }}
+                    {% if form.patient.errors %}<div class="field-error">{{ form.patient.errors }}</div>{% endif %}
+                </div>
+
+                <div>
+                    <label class="form-label">Date &amp; Heure du Rendez-vous *</label>
+                    {{ form.appointment_date }}
+                    <div class="form-text">Doit être fixée dans le futur.</div>
+                    {% if form.appointment_date.errors %}<div class="field-error">{{ form.appointment_date.errors }}</div>{% endif %}
+                </div>
+                <div>
+                    <label class="form-label">Durée estimée (minutes)</label>
+                    {{ form.duration_minutes }}
+                    {% if form.duration_minutes.errors %}<div class="field-error">{{ form.duration_minutes.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-full">
+                    <label class="form-label">Motif de consultation *</label>
+                    {{ form.reason }}
+                    {% if form.reason.errors %}<div class="field-error">{{ form.reason.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-full">
+                    <label class="form-label">Ordonnance / Document médical (optionnel, PDF)</label>
+                    {{ form.prescription }}
+                    {% if form.prescription.errors %}<div class="field-error">{{ form.prescription.errors }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'appointment_list' %}" class="btn btn-outline">Annuler</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                    Confirmer le rendez-vous
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

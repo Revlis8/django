@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Patients — Cabinet Médical{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dossiers Patients</h1>
+        <p class="page-subtitle">Liste des patients enregistrés au cabinet</p>
+    </div>
+    <a href="{% url 'patient_create' %}" class="btn btn-success">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+        Enregistrer un Patient
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Nom &amp; Prénom</th>
+                    <th>CIN (National ID)</th>
+                    <th>Téléphone</th>
+                    <th>Date de Naissance</th>
+                    <th>Date d'inscription</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pat in patients %}
+                <tr>
+                    <td class="fw-semibold">
+                        {{ pat.get_full_name|default:pat.username }}
+                    </td>
+                    <td><span class="badge badge-neutral">{{ pat.national_id }}</span></td>
+                    <td>{{ pat.phone }}</td>
+                    <td>{{ pat.birth_date|date:"d/m/Y" }}</td>
+                    <td class="muted small">{{ pat.date_joined|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'appointment_create' %}?patient={{ pat.id }}" class="btn btn-outline-brand btn-sm">
+                            Nouveau RDV
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">Aucun patient enregistré pour le moment.</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
